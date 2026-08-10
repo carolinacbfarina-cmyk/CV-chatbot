@@ -1,0 +1,11 @@
+[project]
+name = "cv-chatbot"
+version = "0.1.0"
+description = "Interactive CV chatbot for Carolina Farina"
+requires-python = ">=3.12"
+dependencies = ["anthropic>=0.75.0"]
+
+# Tells Vercel which file and variable to load as the function handler.
+# Without this it looks only for index.py / app.py / main.py and fails.
+[tool.vercel]
+entrypoint = "api.chat:handler"

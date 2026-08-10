@@ -577,7 +577,49 @@ def build_reply(raw_messages) -> str:
 
 
 class handler(BaseHTTPRequestHandler):
-    """Vercel's Python runtime looks for a class named `handler`."""
+    """Vercel's Python runtime looks for a class named `handler`.
+
+    Handles both jobs on the deployed site: POST /api/chat answers questions,
+    and GET serves the chat page and photo. Serving the static files here means
+    the site works whether or not Vercel also serves `public/` directly.
+    """
+
+    # Files this handler is willing to serve, and their content types.
+    STATIC = {
+        "/": ("index.html", "text/html; charset=utf-8"),
+        "/index.html": ("index.html", "text/html; charset=utf-8"),
+        "/photo.jpg": ("photo.jpg", "image/jpeg"),
+        "/favicon.ico": (None, None),  # answered with 204, no file needed
+    }
+
+    def do_GET(self) -> None:
+        path = self.path.split("?")[0]
+        entry = self.STATIC.get(path)
+
+        if entry is None:
+            self._send(404, {"error": "Not found."})
+            return
+
+        filename, content_type = entry
+        if filename is None:
+            self.send_response(204)
+            self.end_headers()
+            return
+
+        public_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public")
+        try:
+            with open(os.path.join(public_dir, filename), "rb") as f:
+                body = f.read()
+        except OSError:
+            self._send(404, {"error": f"{filename} is missing from the deployment."})
+            return
+
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "public, max-age=3600")
+        self.end_headers()
+        self.wfile.write(body)
 
     def _send(self, status: int, payload: dict) -> None:
         body = json.dumps(payload).encode("utf-8")
@@ -588,6 +630,9 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self) -> None:
+        if self.path.split("?")[0].rstrip("/") not in ("/api/chat", "/api", ""):
+            self._send(404, {"error": "Not found."})
+            return
         try:
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_REQUEST_BYTES:
