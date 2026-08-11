@@ -1,4 +1,5 @@
 # Carolina Farina — Interactive CV Chatbot
+LINK: https://cv-chatbot-mauve.vercel.app
 
 A small chat page where recruiters ask questions and Claude answers using Carolina's CV.
 
