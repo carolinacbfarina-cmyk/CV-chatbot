@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler
 
 import anthropic
 
-MODEL = "claude-sonnet-4-6"
+MODEL = "claude-sonnet-5"
 MAX_TOKENS = 700
 
 # Keep the conversation bounded so a long session can't grow without limit.

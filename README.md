@@ -126,7 +126,7 @@ Every later `git push` redeploys automatically.
 
 Both live at the top of `api/chat.py`:
 
-- `BEHAVIOR_RULES` — the six rules about tone, answer length, and not inventing facts.
+- `BEHAVIOR_RULES` — the rules about tone, answer length, and not inventing facts.
 - `CV` — the CV content itself.
 
 Edit the text, save, and restart `py dev.py` locally (or push to redeploy). Nothing else
@@ -144,3 +144,8 @@ needs to change.
   set a monthly spend limit there.
 
 Codex will review your output once you are all done.
+
+
+
+
+
